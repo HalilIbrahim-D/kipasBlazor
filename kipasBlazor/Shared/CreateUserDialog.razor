@@ -1,0 +1,78 @@
+﻿@using MudBlazor
+@using kipasBlazor.Dtos
+@using kipasBlazor.Models
+@using kipasBlazor.Services
+
+@inject IUserService Users
+@inject ISnackbar Snackbar
+
+<MudDialog MaxWidth="MaxWidth.Small" FullWidth="true" DefaultFocus="DefaultFocus.LastChild">
+    <DialogContent>
+        <MudForm @ref="_form">
+            <MudSelect T="Title" Label="Unvan" @bind-Value="_m.Title" Required="true" RequiredError="Bu alanı doldurmak zorunludur!">
+                @foreach (var t in Enum.GetValues<Title>())
+                {
+                    <MudSelectItem Value="@t">@t</MudSelectItem>
+                }
+            </MudSelect>
+
+            <MudTextField Label="Adı" @bind-Value="_m.FirstName" Required="true" RequiredError="Bu alanı doldurmak zorunludur!"  />
+            <MudTextField Label="Soyadı" @bind-Value="_m.LastName" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" />
+
+            <MudDatePicker Label="Doğum Tarihi" @bind-Date="_m.BirthDate" DateFormat="dd.MM.yyyy" OpenTo="OpenTo.Year" MaxDate="@DateTime.Today.AddYears(-17)" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" />
+            <MudTextField Label="Çalıştığı Pozisyon" @bind-Value="_m.Position" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" />
+            <MudDatePicker Label="İşe Başlama Tarihi" @bind-Date="_m.HireDate" DateFormat="dd.MM.yyyy" OpenTo="OpenTo.Year" MaxDate="@DateTime.Today" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" />
+
+            <MudSelect T="StateEnum" Label="Şehir" @bind-Value="_m.State" Required="true" RequiredError="Bu alanı doldurmak zorunludur!">
+                @foreach (var s in Enum.GetValues<StateEnum>())
+                {
+                    <MudSelectItem Value="@s">@s</MudSelectItem>
+                }
+            </MudSelect>
+
+            <MudTextField Label="Adres" @bind-Value="_m.Address" />
+            <MudTextField Label="Notlar"   @bind-Value="_m.Notes" Lines="3" />
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="Cancel" Variant="Variant.Text" Disabled="@_saving">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="SaveAsync" Disabled="@_saving" Loading="@_saving">
+            Create
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance? MudDialog { get; set; }
+
+    private MudForm? _form;
+    private bool _saving;
+    private CreateUserDto _m = new();
+
+    private void Cancel() => MudDialog?.Close(DialogResult.Cancel());
+
+    private async Task SaveAsync()
+    {
+        if (_form is null) return;
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        _saving = true;
+        try
+        {
+            var created = await Users.CreateAsync(_m);
+
+            MudDialog?.Close(DialogResult.Ok(created));
+
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Kayıt başarısız: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

@@ -1,0 +1,57 @@
+﻿@using kipasBlazor.Dtos
+@using kipasBlazor.Services
+@using MudBlazor
+
+@inject IUserService Users
+<MudDialog MaxWidth="MaxWidth.ExtraSmall" DefaultFocus="DefaultFocus.LastChild">
+    <DialogContent>
+        @if (_d is null)
+        {
+            <MudAlert Severity="Severity.Warning">Çalışan bulunamadı.</MudAlert>
+        }
+        else
+        {
+            
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mb-3">
+                <MudText Typo="Typo.subtitle1" Class="font-semibold">
+                    Çalışan silinecektir!
+                </MudText>
+            </MudAlert>
+
+            
+            <MudCard Outlined="true" Elevation="2" Class="pa-7">
+                <MudCardContent>
+                    <MudText Typo="Typo.h6" Class="mb-1 font-bold">
+                        @_d.FirstName @_d.LastName
+                    </MudText>
+                    <MudText Typo="Typo.subtitle2" Color="Color.Error" Class="mb-2">
+                        @_d.Position
+                    </MudText>
+                    <MudDivider Class="mb-2" />
+                    <MudText Typo="Typo.body1">
+                        @Message
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        }
+
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="() => MudDialog?.Cancel()">Hayır</MudButton>
+        <MudButton Color="Color.Error" OnClick="() => MudDialog?.Close(DialogResult.Ok(true))">Evet</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    
+    [CascadingParameter] IMudDialogInstance? MudDialog { get; set; }
+    [Parameter] public int EmployeeId { get; set; }
+    
+    private UserDetailsDto? _d;
+    protected override async Task OnInitializedAsync()
+    {
+        _d = await Users.GetAsync(EmployeeId);
+    }
+    
+    [Parameter] public string Message { get; set; } = "Silmek istiyor musunuz?";
+}

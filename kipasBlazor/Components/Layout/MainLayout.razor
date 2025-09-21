@@ -1,0 +1,27 @@
+﻿@inherits LayoutComponentBase
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    
+    <MudAppBar Style="background-color:#fff; color:#1f2937;" Elevation="1" Fixed=true>
+        <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Height="100px">
+            <a href="https://kipas.com.tr/">
+            <img  src="logo.svg" alt="Logo" style="height:40px;" />
+            </a>
+        </MudStack>
+        <MudSpacer></MudSpacer>
+        <MudText Typo="Typo.h5" Class="text-white" Align="Align.Right">
+           
+            Kipaş Holding Personel Ekranı
+        </MudText>
+
+    </MudAppBar>
+
+    <MudMainContent>
+        @Body
+    </MudMainContent>
+</MudLayout>

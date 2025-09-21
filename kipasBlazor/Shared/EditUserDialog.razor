@@ -1,0 +1,92 @@
+﻿@using kipasBlazor.Dtos
+@using kipasBlazor.Models
+@using kipasBlazor.Services
+@using MudBlazor
+@inject IUserService Users
+
+<MudDialog MaxWidth="MaxWidth.Small" FullWidth="true">
+    <DialogContent>
+        @if (_loaded)
+        {
+            <MudCardContent>
+            <MudForm @ref="_form">
+                <MudSelect T="Title" Label="Unvan" @bind-Value="_m.Title" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" >
+                    @foreach (var t in Enum.GetValues<Title>()) { <MudSelectItem Value="@t">@t</MudSelectItem> }
+                </MudSelect>
+
+                <MudTextField Label="Adı" @bind-Value="_m.FirstName" Required="true" RequiredError="Bu alanı doldurmak zorunludur!"  />
+                <MudTextField Label="Soyadı" @bind-Value="_m.LastName" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" />
+
+                <MudDatePicker Label="Doğum tarihi" @bind-Date="_m.BirthDate" DateFormat="dd.MM.yyyy" Required="true" RequiredError="Bu alanı doldurmak zorunludur!"  />
+
+                <MudTextField Label="Çalıştığı Pozisyon" @bind-Value="_m.Position" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" />
+
+                <MudDatePicker Label="İşe Başlama Tarihi" @bind-Date="_m.HireDate" DateFormat="dd.MM.yyyy" Required="true" RequiredError="Bu alanı doldurmak zorunludur!" />
+
+                <MudSelect T="StateEnum" Label="Şehir" @bind-Value="_m.State" Required="true" RequiredError="Bu alanı doldurmak zorunludur!">
+                    @foreach (var s in Enum.GetValues<StateEnum>()) { <MudSelectItem Value="@s">@s</MudSelectItem> }
+                </MudSelect>
+
+                <MudTextField Label="Adres" @bind-Value="_m.Address" />
+                <MudTextField Label="Notlar"   @bind-Value="_m.Notes" Lines="3" />
+            </MudForm>
+            </MudCardContent>
+        }
+        else
+        {
+            <MudProgressCircular Indeterminate="true" />
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="SaveAsync" Disabled="@( !_loaded || _saving )">
+            Save
+        </MudButton>
+    </DialogActions>
+
+</MudDialog>
+
+@code {
+    [Parameter] public int EmployeeId { get; set; }
+    [CascadingParameter] MudBlazor.IMudDialogInstance? MudDialog { get; set; }
+
+    private MudForm? _form;
+    private bool _saving;
+    private bool _loaded;
+    private UpdateUserDto _m = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var d = await Users.GetAsync(EmployeeId);
+        if (d is null) { MudDialog?.Close(); return; }
+
+        _m = new UpdateUserDto
+        {
+            Id = d.Id,
+            Title = d.Title,
+            FirstName = d.FirstName,
+            LastName = d.LastName,
+            BirthDate = d.BirthDate,
+            Position = d.Position,
+            HireDate = d.HireDate,
+            State = d.State,
+            Notes = d.Notes,
+            Address = d.Address
+        };
+        _loaded = true;
+    }
+
+    private void Cancel() => MudDialog?.Close(DialogResult.Cancel());
+
+    private async Task SaveAsync()
+    {
+        if (_form is null) return;
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        _saving = true;
+        var updated = await Users.UpdateAsync(_m);
+        _saving = false;
+        MudDialog?.Close(DialogResult.Ok(updated)); 
+    }
+}

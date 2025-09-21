@@ -1,0 +1,53 @@
+﻿@using kipasBlazor.Dtos
+@using kipasBlazor.Services
+@using MudBlazor
+
+@inject IUserService Users
+
+<MudDialog MaxWidth="MaxWidth.Small" FullWidth="true">
+    <DialogContent>
+        @if (_d is null)
+        {
+            <MudAlert Severity="Severity.Warning">Not found.</MudAlert>
+        }
+        else
+        {
+            <MudCard Class="pa-4" Style="min-width:400px;">
+                <MudCardContent>
+                    <MudText Typo="Typo.h6" Class="mb-1 font-bold">
+                        @_d.Title. @_d.FirstName @_d.LastName
+                    </MudText>
+                    <MudText Typo="Typo.body1" Color="Color.Primary" Class="mb-2">
+                        @_d.Position
+                    </MudText>
+                    <MudDivider Class="mb-2" />
+                    <MudStack Typo="Typo.body3">
+                        <MudText><b>Doğum Tarihi:</b> @_d.BirthDate?.ToString("dd.MM.yyyy")</MudText>
+                        <MudText><b>İşe Başlama Tarihi:</b> @_d.HireDate?.ToString("dd.MM.yyyy")</MudText>
+                        <MudText><b>Şehir:</b> @_d.State</MudText>
+                        <MudText><b>Adres:</b> @_d.Address</MudText>
+                        <MudText><b>Notlar:</b> @_d.Notes</MudText>
+                        <MudText><b>Oluşturulma Zamanı:</b> @_d.CreatedAtUtc</MudText>
+                    </MudStack>
+                    
+                </MudCardContent>
+            </MudCard>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="() => MudDialog?.Close()">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+
+@code {
+    [Parameter] public int EmployeeId { get; set; }
+    [CascadingParameter] MudBlazor.IMudDialogInstance? MudDialog { get; set; }  
+
+    private UserDetailsDto? _d;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _d = await Users.GetAsync(EmployeeId);
+    }
+}
